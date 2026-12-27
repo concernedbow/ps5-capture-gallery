@@ -1,0 +1,5 @@
+build/
+*.elf
+test-media/
+test-data/
+__pycache__/

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PS5 captures</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Captures">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#131316" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Captures</h1>
+    <button id="refresh" class="quiet">Refresh</button>
+    <button id="select" class="quiet" aria-pressed="false">Select</button>
+  </div>
+  <div class="kinds" role="group" aria-label="Type">
+    <button data-kind="" aria-pressed="true">All</button>
+    <button data-kind="photo" aria-pressed="false">Screenshots</button>
+    <button data-kind="video" aria-pressed="false">Recordings</button>
+  </div>
+  <div class="filters">
+    <label><span>Game</span><select id="game"><option value="">All games</option></select></label>
+    <label><span>Taken</span><select id="when">
+      <option value="">Any time</option><option value="1">Today</option>
+      <option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+      <option value="365">Last year</option></select></label>
+    <label><span>Sort</span><select id="sort">
+      <option value="new">Newest</option><option value="old">Oldest</option>
+      <option value="big">Largest</option><option value="small">Smallest</option>
+      <option value="game">Game name</option></select></label>
+  </div>
+</header>
+<p id="notice" role="status" hidden></p>
+<div id="tip" hidden>
+  <p id="tip-text"></p><a href="/setup">Show me how</a><button id="tip-close" class="quiet">Not now</button>
+</div>
+<main id="grid" aria-live="off"></main>
+<div id="more"></div>
+<p class="foot"><span id="count"></span> <a href="/setup">Phone setup</a></p>
+
+<div id="bar" hidden>
+  <p id="bar-text"></p>
+  <button id="bar-convert">Convert to MP4</button>
+  <button id="bar-send" class="main">Download</button>
+</div>
+
+<dialog id="viewer" aria-label="Capture">
+  <div class="stage" id="stage"></div>
+  <button id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button id="prev" class="round" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="next" class="round" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="panel">
+    <p id="title"></p>
+    <p id="meta"></p>
+    <label id="quality-row" hidden><span>MP4 quality</span><select id="quality">
+      <option value="h264-0">Full size, works everywhere</option>
+      <option value="h264-1080">1080p, works everywhere</option>
+      <option value="h264-720">720p, smallest file</option>
+      <option value="copy-0">Instant, needs a VP9 player</option></select></label>
+    <div id="job" hidden><progress id="job-bar" max="1"></progress><span id="job-text"></span></div>
+    <p id="problem" role="alert" hidden></p>
+    <div class="actions">
+      <button id="convert" class="main" hidden>Convert to MP4</button>
+      <button id="cancel" hidden>Cancel</button>
+      <button id="share" class="main" hidden>Share</button>
+      <a id="save" class="button" download>Download</a>
+      <a id="original" class="button" download hidden>Original</a>
+    </div>
+    <a id="want-share" href="/setup" hidden>Turn on the Share button</a>
+  </div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

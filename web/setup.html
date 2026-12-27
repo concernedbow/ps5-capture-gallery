@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phone setup</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Captures">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="doc">
+<a href="/">Back to captures</a>
+<h1>Phone setup</h1>
+<p>Browsing, converting and downloading already work. These steps add an icon to your home screen and a Share button that sends captures straight to your other apps.</p>
+<div class="state"><p id="state">Checking this phone…</p><a id="go" class="button main" hidden>Open the secure version</a></div>
+
+<h2>Turn on the Share button</h2>
+<p>Phones only let a web page open the share sheet over a trusted connection. Your PS5 made its own certificate for that, and it only works for devices on a home network. This is optional and you do it once.</p>
+<p><a class="button main" id="cert" href="/capture-gallery.crt">Get the certificate</a></p>
+
+<h3>iPhone and iPad</h3>
+<ol>
+<li>Open this page in Safari and tap Get the certificate, then Allow.</li>
+<li>Open Settings, tap Profile Downloaded and install it.</li>
+<li>Go to Settings, General, About, Certificate Trust Settings and switch on PS5 Capture Gallery.</li>
+<li>Come back here. The box above will offer the secure version.</li>
+</ol>
+<h3>Android</h3>
+<ol>
+<li>Tap Get the certificate to download it.</li>
+<li>In Settings, search for CA certificate, choose to install one and pick the downloaded file.</li>
+<li>Come back here. The box above will offer the secure version.</li>
+</ol>
+
+<h2>Add it to your home screen</h2>
+<p>Do this from the secure version if you turned on sharing, because the icon opens whichever version you added.</p>
+<ol>
+<li>On iPhone, open the captures page in Safari, tap Share and then Add to Home Screen.</li>
+<li>On Android, open it in Chrome, tap the menu and then Add to Home screen.</li>
+</ol>
+<p>The icon points at your PS5's current address. Reserve that address for the PS5 in your router settings, otherwise you may have to add the icon again when it changes.</p>
+
+<h2>Removing it</h2>
+<p>On iPhone, delete the profile in Settings, General, VPN and Device Management. On Android, remove it from the user credentials in your security settings.</p>
+</div>
+<script src="/setup.js"></script>
+</body>
+</html>

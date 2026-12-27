@@ -1,0 +1,85 @@
+# PS5 Capture Gallery
+
+A payload for jailbroken PS5s that puts your screenshots and recordings on your phone. The console serves a small web app: open it in a browser, add it to your home screen and it behaves like an app.
+
+- Browse everything with thumbnails, including HDR screenshots (`.jxr`) and WebM recordings
+- Filter by type, game and date, and sort by date, size or game
+- Convert WebM recordings to MP4 on the console, in full size, 1080p or 720p
+- Download one capture or several
+- Share straight to other apps from the phone's share sheet (optional setup, see below)
+
+> **Status:** version 0.1.0 has been tested with generated captures on a Linux PC, but not yet on a real PS5 or iPhone. Please report what happens on yours, with your firmware version.
+
+## Use it
+
+1. Send `capture-gallery.elf` to your ELF loader, which usually listens on port 9021:
+
+   ```sh
+   nc -q0 <PS5 address> 9021 < capture-gallery.elf
+   ```
+
+2. The PS5 shows a notification with an address such as `http://192.168.1.50:8690`. Open it on any device on the same network.
+3. On a phone, use Add to Home Screen from the browser's menu.
+
+Load the payload again after each reboot. Loading it while it's running replaces the running copy.
+
+Reserve the PS5's address in your router, because the home screen icon points at it.
+
+### The Share button
+
+Phones only let a web page open the share sheet, and only let it start offline, on a trusted HTTPS connection. No public certificate exists for an address in your home, so the console makes its own, which you can choose to trust once per phone. **Phone setup** in the app walks through it. Everything except sharing and offline launch works without it.
+
+What you're trusting: the certificate authority is created on your console, its key stays there in `/data/capture-gallery/ca.key`, and the certificate is restricted to private network addresses, so it can't vouch for a website.
+
+### Converting recordings
+
+| Option | Result |
+| --- | --- |
+| Full size, 1080p, 720p | H.264 and AAC, which phones and social apps accept. Uses the console's CPU, so it's best done outside a game. |
+| Instant | Same VP9 picture and Opus sound in an MP4 file. Lossless, but iPhone's Photos app and some other apps won't take it. |
+
+HDR recordings and screenshots are mapped to standard colours. The originals are never changed and can always be downloaded.
+
+Converted files are kept in `/data/capture-gallery`, up to 20 GB with the least recently used removed first. You can delete that folder at any time, though deleting `ca.key` and `ca.bin` means setting up the Share button again.
+
+## Privacy
+
+There is no login: anyone on your network can see and download your captures while the payload runs. Nothing can be deleted or changed through it, and nothing leaves your network. Don't forward its ports to the internet.
+
+## Build
+
+You need Linux, `clang`, `lld`, `make`, `nasm`, `pkg-config`, `python3`, `curl` and the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk).
+
+```sh
+export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+make deps       # downloads and builds FFmpeg, x264, Mbed TLS, zlib and jxrlib
+make            # capture-gallery.elf
+make send PS5_HOST=<PS5 address>
+```
+
+To work on it without a console, build the same server for your PC:
+
+```sh
+make deps-host host
+tests/make_fixtures.sh                             # generated captures in test-media/
+build/capture-gallery test-media test-data         # http://localhost:8690
+make test
+```
+
+`tests/ui.js` drives the web app in Chrome through Playwright.
+
+### Layout
+
+| Path | What it does |
+| --- | --- |
+| `src/library.c` | Finds captures in `/user/av_contents` and reads game names |
+| `src/image.c`, `src/jxr.c` | Thumbnails and browser friendly screenshots |
+| `src/convert.c`, `src/jobs.c` | WebM to MP4 and its queue |
+| `src/tonemap.c` | HDR to SDR |
+| `src/http.c`, `src/routes.c`, `src/tls.c` | The web server and its certificate |
+| `src/platform.c` | Everything specific to the PS5 |
+| `web/` | The web app, embedded in the ELF |
+
+## Licence
+
+GPL-3.0, see `LICENSE`. The ELF includes [FFmpeg](https://ffmpeg.org) and [x264](https://www.videolan.org/developers/x264.html) (GPL), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL), [zlib](https://zlib.net) and [jxrlib](https://github.com/4creators/jxrlib) (BSD).
