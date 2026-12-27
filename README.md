@@ -102,4 +102,4 @@ make test
 
 ## Licence
 
-GPL-3.0, see `LICENSE`. The ELF includes [FFmpeg](https://ffmpeg.org) and [x264](https://www.videolan.org/developers/x264.html) (GPL), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL), [zlib](https://zlib.net) and [jxrlib](https://github.com/4creators/jxrlib) (BSD).
+GPL-3.0, see `LICENSE`. The ELF includes [FFmpeg](https://ffmpeg.org) and [x264](https://www.videolan.org/developers/x264.html) (GPL), [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL), [zlib](https://zlib.net) and [jxrlib](https://github.com/4creators/jxrlib) (BSD). The SDK's own runtime is GPL-3.0 too. Versions, sources and notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
