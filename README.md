@@ -10,7 +10,7 @@ A payload for jailbroken PS5s that puts your screenshots and recordings on your 
 - Download one capture or several
 - Share straight to other apps from the phone's share sheet (optional setup, see below)
 
-> **Status:** version 0.1.0 has been tested on a PS5 running firmware 12.70, with Safari on an iPhone and Chrome on a PC. The Share button and home screen install haven't been confirmed on a phone yet. If you use another firmware version, please report how it goes.
+> **Status:** version 0.1.0 has been tested on a PS5 running firmware 12.70, with Safari on an iPhone, including the Share button after installing the certificate, and Chrome on a PC. If you use another firmware version, please report how it goes.
 
 ## Use it
 
