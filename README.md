@@ -8,7 +8,7 @@ A payload for jailbroken PS5s that puts your screenshots and recordings on your 
 - Download one capture or several
 - Share straight to other apps from the phone's share sheet (optional setup, see below)
 
-> **Status:** version 0.1.0 was tested on a PS5 running firmware 12.70, including browsing and WebM to MP4 conversion. The Share button and home screen install haven't been confirmed on a real phone yet. If you use another firmware version, please report how it goes.
+> **Status:** an earlier build was tested on a PS5 running firmware 12.70, including browsing and WebM to MP4 conversion. The automatic clean up and the settings page were added since then and have only been tested on a PC. The Share button and home screen install haven't been confirmed on a real phone yet. If you use another firmware version, please report how it goes.
 
 ## Use it
 
@@ -27,7 +27,7 @@ Reserve the PS5's address in your router, because the home screen icon points at
 
 ### The Share button
 
-Phones only let a web page open the share sheet, and only let it start offline, on a trusted HTTPS connection. No public certificate exists for an address in your home, so the console makes its own, which you can choose to trust once per phone. **Phone setup** in the app walks through it. Everything except sharing and offline launch works without it.
+Phones only let a web page open the share sheet, and only let it start offline, on a trusted HTTPS connection. No public certificate exists for an address in your home, so the console makes its own, which you can choose to trust once per phone. **Phone setup**, under Settings in the app, walks through it. Everything except sharing and offline launch works without it.
 
 What you're trusting: the certificate authority is created on your console, its key stays there in `/data/capture-gallery/ca.key`, and the certificate is restricted to private network addresses, so it can't vouch for a website.
 
@@ -45,7 +45,7 @@ Converted files are kept in `/data/capture-gallery/mp4` so that you can download
 - An MP4 is deleted 24 hours after it was last converted, played or downloaded.
 - If they take up more than 5 GB, the ones unused for longest go first. The newest one always stays, even if it's larger than the limit.
 
-Both limits can be changed under **Settings** in the app, and the time limit can be turned off. The clean up runs when the payload starts, every 10 minutes after that and around each conversion, so nothing is removed while the payload isn't running. It never touches your original captures.
+Both limits can be changed under **Settings**, the icon at the top of the app, and the time limit can be turned off. The clean up runs when the payload starts, every 10 minutes after that and around each conversion, so nothing is removed while the payload isn't running. It never touches your original captures.
 
 You can also delete `/data/capture-gallery` yourself, though deleting `ca.key` and `ca.bin` means setting up the Share button again.
 
