@@ -31,7 +31,13 @@ Reserve the PS5's address in your router, because the home screen icon points at
 
 Phones only let a web page open the share sheet, and only let it start offline, on a trusted HTTPS connection. No public certificate exists for an address in your home, so the console makes its own, which you can choose to trust once per phone. **Phone setup**, under Settings in the app, walks through it. Everything except sharing and offline launch works without it.
 
-What you're trusting: the certificate authority is created on your console, its key stays there in `/data/capture-gallery/ca.key`, and the certificate is restricted to private network addresses, so it can't vouch for a website.
+What you're trusting is a certificate authority created on your own console and marked as valid only for private network addresses, so it isn't meant to be able to vouch for a website. Before you install it, know that:
+
+- **Its key is stored unencrypted** in `/data/capture-gallery/ca.key`. Anyone who can read the console's files, for example through an open FTP server, could copy it and impersonate local devices such as your router's login page to your phone.
+- **It's downloaded over plain HTTP.** Someone already on your network could swap it for their own while you set it up, so only do this on a home network you trust, never on shared or public Wi-Fi.
+- **It lasts 10 years.** Remove it when you stop using the app. On iPhone, go to Settings > General > VPN & Device Management. On Android, remove it from the user credentials in your security settings.
+
+If you think the key was copied, remove the certificate from your phone and delete `ca.key` and `ca.bin` from that folder. The console makes a new certificate the next time the payload loads.
 
 ### Converting recordings
 
@@ -54,6 +60,10 @@ You can also delete `/data/capture-gallery` yourself, though deleting `ca.key` a
 ## Privacy
 
 There is no login: anyone on your network can see and download your captures while the payload runs. Your captures can't be deleted or changed through it, though anyone can change the clean up settings. Nothing leaves your network. Don't forward its ports to the internet.
+
+## Disclaimer
+
+This is unofficial homebrew for consoles that are already jailbroken. It isn't affiliated with or endorsed by Sony. It comes with no warranty of any kind, and you run it at your own risk. The author takes no responsibility for anything that happens as a result of running it on your PS5 or installing its certificate on your devices, including data loss, damage, bans or security problems.
 
 ## Build
 
