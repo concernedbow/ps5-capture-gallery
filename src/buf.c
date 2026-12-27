@@ -108,22 +108,23 @@ uint64_t free_space(const char *path)
     return (uint64_t)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize);
 }
 
-static uint64_t scan_dir(const char *dir, char *oldest, size_t oldest_size)
+static uint64_t scan_dir(const char *dir, char *oldest, size_t oldest_size, int *count)
 {
     uint64_t total = 0;
     time_t oldest_time = 0;
+    *count = 0;
     DIR *d = opendir(dir);
     if (!d) return 0;
     for (struct dirent *e; (e = readdir(d));) {
         char path[768];
         struct stat st;
+        size_t len = strlen(e->d_name);
+        if (len > 5 && !strcmp(e->d_name + len - 5, ".part")) continue;
         snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
         if (stat(path, &st) != 0 || !S_ISREG(st.st_mode)) continue;
         total += (uint64_t)st.st_size;
-        size_t len = strlen(path);
-        bool partial = len > 5 && !strcmp(path + len - 5, ".part");
-        if (oldest && !partial && (!oldest[0] || st.st_mtime < oldest_time)) {
-            snprintf(oldest, oldest_size, "%s", path);
+        if ((*count)++ == 0 || st.st_mtime < oldest_time) {
+            if (oldest) snprintf(oldest, oldest_size, "%s", path);
             oldest_time = st.st_mtime;
         }
     }
@@ -131,13 +132,18 @@ static uint64_t scan_dir(const char *dir, char *oldest, size_t oldest_size)
     return total;
 }
 
-uint64_t dir_size(const char *dir) { return scan_dir(dir, NULL, 0); }
+uint64_t dir_size(const char *dir)
+{
+    int count;
+    return scan_dir(dir, NULL, 0, &count);
+}
 
 void trim_dir(const char *dir, uint64_t max_bytes)
 {
     for (int i = 0; i < 1000; i++) {
         char oldest[768] = "";
-        if (scan_dir(dir, oldest, sizeof oldest) <= max_bytes || !oldest[0]) return;
+        int count;
+        if (scan_dir(dir, oldest, sizeof oldest, &count) <= max_bytes || count < 2) return;
         if (unlink(oldest) != 0) return;
     }
 }

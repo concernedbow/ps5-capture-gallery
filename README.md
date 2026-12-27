@@ -8,7 +8,7 @@ A payload for jailbroken PS5s that puts your screenshots and recordings on your 
 - Download one capture or several
 - Share straight to other apps from the phone's share sheet (optional setup, see below)
 
-> **Status:** version 0.1.0 has been tested on a PS5 running firmware 12.70, including browsing and WebM to MP4 conversion. The Share button and home screen install haven't been confirmed on a real phone yet. If you use another firmware version, please report how it goes.
+> **Status:** version 0.1.0 was tested on a PS5 running firmware 12.70, including browsing and WebM to MP4 conversion. The Share button and home screen install haven't been confirmed on a real phone yet. If you use another firmware version, please report how it goes.
 
 ## Use it
 
@@ -40,11 +40,18 @@ What you're trusting: the certificate authority is created on your console, its 
 
 HDR recordings and screenshots are mapped to standard colours. The originals are never changed and can always be downloaded.
 
-Converted files are kept in `/data/capture-gallery`, up to 20 GB with the least recently used removed first. You can delete that folder at any time, though deleting `ca.key` and `ca.bin` means setting up the Share button again.
+Converted files are kept in `/data/capture-gallery/mp4` so that you can download them again without waiting. They are cleaned up automatically:
+
+- An MP4 is deleted 24 hours after it was last converted, played or downloaded.
+- If they take up more than 5 GB, the ones unused for longest go first. The newest one always stays, even if it's larger than the limit.
+
+Both limits can be changed under **Settings** in the app, and the time limit can be turned off. The clean up runs when the payload starts, every 10 minutes after that and around each conversion, so nothing is removed while the payload isn't running. It never touches your original captures.
+
+You can also delete `/data/capture-gallery` yourself, though deleting `ca.key` and `ca.bin` means setting up the Share button again.
 
 ## Privacy
 
-There is no login: anyone on your network can see and download your captures while the payload runs. Nothing can be deleted or changed through it, and nothing leaves your network. Don't forward its ports to the internet.
+There is no login: anyone on your network can see and download your captures while the payload runs. Your captures can't be deleted or changed through it, though anyone can change the clean up settings. Nothing leaves your network. Don't forward its ports to the internet.
 
 ## Build
 
@@ -75,6 +82,7 @@ make test
 | `src/library.c` | Finds captures in `/user/av_contents` and reads game names |
 | `src/image.c`, `src/jxr.c` | Thumbnails and browser friendly screenshots |
 | `src/convert.c`, `src/jobs.c` | WebM to MP4 and its queue |
+| `src/cleanup.c` | Removes old MP4s, and the settings for it |
 | `src/tonemap.c` | HDR to SDR |
 | `src/http.c`, `src/routes.c`, `src/tls.c` | The web server and its certificate |
 | `src/platform.c` | Everything specific to the PS5 |

@@ -158,8 +158,10 @@ bool respond_file(Request *r, const char *path, const char *type, const char *do
     }
     uint64_t size = (uint64_t)st.st_size, first = 0, last = size - 1;
     char etag[64], extra[512];
+    /* Not the time: using an MP4 updates it, and players give up if the tag
+     * changes between two ranges of one file. */
     snprintf(etag, sizeof etag, "\"%llx-%llx\"", (unsigned long long)size,
-             (unsigned long long)st.st_mtime);
+             (unsigned long long)st.st_ino);
     int n = snprintf(extra, sizeof extra, "Accept-Ranges: bytes\r\nETag: %s\r\nCache-Control: %s\r\n",
                      etag, immutable ? "private, max-age=31536000, immutable" : "no-cache");
     if (download_name)

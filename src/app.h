@@ -44,7 +44,8 @@ void buf_free(Buf *b);
 bool make_dirs(const char *path);
 bool file_exists(const char *path);
 uint64_t free_space(const char *path);
-/* Deletes the oldest files in dir until it holds at most max_bytes. */
+/* Deletes the oldest files in dir until it holds at most max_bytes. The newest
+ * one always stays, and .part files are left out. */
 void trim_dir(const char *dir, uint64_t max_bytes);
 uint64_t dir_size(const char *dir);
 
@@ -116,6 +117,19 @@ void mp4_path(const Item *it, ConvertOpts o, char *out, size_t size);
 const char *job_submit(const Item *it, ConvertOpts o); /* NULL or an error */
 void job_cancel(const char *id, ConvertOpts o);
 void job_status_json(const Item *it, ConvertOpts o, Buf *out);
+
+/* ---- cleanup.c ----------------------------------------------------------- */
+
+typedef struct {
+    int keep_hours; /* 0 keeps MP4s until the size limit is reached */
+    int max_gb;
+} Settings;
+
+bool settings_valid(Settings s);
+Settings settings_get(void);
+bool settings_set(Settings s); /* also saves them */
+void cleanup_run(void);
+void cleanup_start(void);
 
 /* ---- tls.c / http.c / routes.c ------------------------------------------- */
 

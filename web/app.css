@@ -41,6 +41,7 @@ main h2 span{font-weight:400;color:var(--dim)}
 .empty{grid-column:1/-1;padding:56px var(--g);text-align:center;color:var(--dim);max-width:460px;margin:auto}
 .empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 #more{height:1px}
+.foot a{margin-left:10px;display:inline-block;padding:10px 0}
 .foot{padding:24px var(--g) calc(32px + env(safe-area-inset-bottom,0px));color:var(--dim);text-align:center}
 .picking .foot{padding-bottom:140px}
 
@@ -77,4 +78,7 @@ progress{flex:1;height:8px;accent-color:var(--accent)}
 .doc li{margin:8px 0}
 .doc p+p{margin-top:10px}
 .doc .button{margin:12px 8px 0 0}
+.doc label{display:block;margin:22px 0 0;max-width:360px}
+.doc label span{display:block;font-weight:600;margin-bottom:6px}
+.doc small{display:block;font-size:14px;color:var(--dim);margin-top:6px}
 .doc .state{background:var(--fill);border-radius:12px;padding:14px 16px;margin:18px 0}

@@ -277,6 +277,86 @@ class Server(unittest.TestCase):
         self.assertFalse(bad)
 
 
+class Cleanup(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        Server.data = self.dir.name
+        self.mp4 = pathlib.Path(self.dir.name, "mp4")
+        self.mp4.mkdir()
+
+    def tearDown(self):
+        Server.proc.terminate()
+        Server.proc.wait()
+        self.dir.cleanup()
+
+    def add(self, name, hours_old, gb=0):
+        path = self.mp4 / name
+        with path.open("wb") as f:
+            f.truncate(int(gb * 1e9) or 10)  # sparse, so it takes no real space
+        t = time.time() - hours_old * 3600
+        os.utime(path, (t, t))
+
+    def names(self):
+        return sorted(p.name for p in self.mp4.iterdir())
+
+    def settings(self, query=None, headers={"X-Gallery": "1"}):
+        status, _, body = request("/api/settings" + (f"?{query}" if query else ""), "POST" if query else "GET", headers)
+        return status, json.loads(body)
+
+    def test_expiry(self):
+        captures = sorted((p, p.stat().st_mtime) for p in MEDIA.rglob("*"))
+        for name, age in [("old.mp4", 25), ("recent.mp4", 23), ("future.mp4", -50)]:
+            self.add(name, age)
+        Server.start()  # cleans up on its own
+        time.sleep(0.5)
+        self.assertEqual(self.names(), ["future.mp4", "recent.mp4"])
+        self.assertLess((self.mp4 / "future.mp4").stat().st_mtime, time.time() + 5)
+        self.assertEqual(self.settings()[1], {"keepHours": 24, "maxGb": 5, "used": 20})
+        self.add("busy.mp4.part", 100)
+        self.assertEqual(self.settings("keepHours=6&maxGb=5")[0], 200)
+        self.assertEqual(self.names(), ["busy.mp4.part", "future.mp4"])
+        self.add("old.mp4", 1000)
+        self.settings("keepHours=0&maxGb=5")  # no time limit
+        self.assertIn("old.mp4", self.names())
+        self.assertEqual(captures, sorted((p, p.stat().st_mtime) for p in MEDIA.rglob("*")))
+
+    def test_size_limit(self):
+        for name, age, gb in [("a.mp4", 3, 2), ("b.mp4", 2, 2), ("c.mp4", 1, 2)]:
+            self.add(name, age, gb)
+        Server.start()
+        time.sleep(0.5)
+        self.assertEqual(self.names(), ["b.mp4", "c.mp4"])
+        self.settings("keepHours=24&maxGb=1")
+        self.assertEqual(self.names(), ["c.mp4"])  # the newest stays though it's too big
+
+    def test_settings_are_kept_and_checked(self):
+        Server.start()
+        self.assertEqual(self.settings("keepHours=72&maxGb=10")[0], 200)
+        for bad in ("keepHours=-1&maxGb=5", "keepHours=x&maxGb=5", "keepHours=24&maxGb=0", "keepHours=24", "maxGb=5"):
+            self.assertEqual(self.settings(bad)[0], 400, bad)
+        self.assertEqual(self.settings("keepHours=1&maxGb=1", {})[0], 403)
+        Server.proc.terminate()
+        Server.proc.wait()
+        Server.start()
+        self.assertEqual(self.settings()[1], {"keepHours": 72, "maxGb": 10, "used": 0})
+
+    def test_use_extends_life(self):
+        Server.start()
+        it = next(i for i in Server.library().values() if i["ext"] == "webm" and i["size"] > 1e6)
+        url = f"/api/convert/{it['id']}?mode=copy"
+        request(url, "POST", {"X-Gallery": "1"})
+        while json.loads(request(url)[2])["state"] != "done":
+            time.sleep(0.05)
+        path = next(self.mp4.glob("*.mp4"))
+        tags = []
+        for _ in range(2):
+            t = time.time() - 20 * 3600
+            os.utime(path, (t, t))
+            tags.append(request(f"/api/mp4/{it['id']}?mode=copy", headers={"Range": "bytes=0-9"})[1]["ETag"])
+            self.assertLess(time.time() - path.stat().st_mtime, 60)
+        self.assertEqual(*tags)
+
+
 class Restart(unittest.TestCase):
     def test_certificate_survives(self):
         with tempfile.TemporaryDirectory() as Server.data:

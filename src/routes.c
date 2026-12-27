@@ -1,6 +1,7 @@
 #include "app.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <utime.h>
@@ -49,6 +50,27 @@ static bool send_library(Request *r)
     return json(r, &b);
 }
 
+static bool send_settings(Request *r)
+{
+    char hours[8], gb[8], dir[300];
+    if (!strcmp(r->method, "POST")) {
+        if (!r->app_header) return error(r, 403, "Missing X-Gallery header.");
+        query_get(r, "keepHours", hours, sizeof hours);
+        query_get(r, "maxGb", gb, sizeof gb);
+        Settings s = {atoi(hours), atoi(gb)};
+        if (!hours[0] || hours[strspn(hours, "0123456789")] || !settings_valid(s))
+            return error(r, 400, "Those settings aren't valid.");
+        if (!settings_set(s)) return error(r, 503, "The settings couldn't be saved on the console.");
+        cleanup_run();
+    }
+    Settings s = settings_get();
+    Buf b = {0};
+    snprintf(dir, sizeof dir, "%s/mp4", g_data_root);
+    buf_fmt(&b, "{\"keepHours\":%d,\"maxGb\":%d,\"used\":%llu}", s.keep_hours, s.max_gb,
+            (unsigned long long)dir_size(dir));
+    return json(r, &b);
+}
+
 static bool send_convert(Request *r, const Item *it, const char *action)
 {
     char mode[8], height[8], dl[4], path[700];
@@ -60,7 +82,7 @@ static bool send_convert(Request *r, const Item *it, const char *action)
     if (!strcmp(action, "mp4")) {
         char name[160];
         mp4_path(it, o, path, sizeof path);
-        utime(path, NULL); /* the cache drops the least recently used first */
+        utime(path, NULL); /* cleanup.c goes by last use */
         item_filename(it, "mp4", name, sizeof name);
         query_get(r, "dl", dl, sizeof dl);
         return respond_file(r, path, "video/mp4", dl[0] == '1' ? name : NULL, false);
@@ -105,6 +127,7 @@ static bool send_asset(Request *r, const char *path)
 {
     if (!strcmp(path, "/")) path = "/index.html";
     if (!strcmp(path, "/setup")) path = "/setup.html";
+    if (!strcmp(path, "/settings")) path = "/settings.html";
     for (size_t i = 0; i < g_asset_count; i++) {
         const Asset *a = &g_assets[i];
         if (strcmp(a->path, path)) continue;
@@ -124,6 +147,7 @@ bool route(Request *r)
     char action[16], id[20];
     bool read = !strcmp(r->method, "GET") || !strcmp(r->method, "HEAD");
     bool change = !strcmp(r->method, "POST") || !strcmp(r->method, "DELETE");
+    if (!strcmp(r->path, "/api/settings") && strcmp(r->method, "DELETE")) return send_settings(r);
     if (!read && !(change && !strncmp(r->path, "/api/convert/", 13)))
         return error(r, 405, "Method not allowed.");
     if (!strcmp(r->path, "/api/library")) return send_library(r);

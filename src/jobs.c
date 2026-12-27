@@ -6,9 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <utime.h>
 
 #define MAX_JOBS 128
-#define CACHE_LIMIT (20ull << 30)
 #define KEEP_FREE (2ull << 30)
 
 typedef enum { FREE, QUEUED, RUNNING, FAILED } State;
@@ -62,7 +62,10 @@ const char *job_submit(const Item *it, ConvertOpts o)
     char path[700];
     const char *err = NULL;
     mp4_path(it, o, path, sizeof path);
-    if (file_exists(path)) return NULL;
+    if (file_exists(path)) {
+        utime(path, NULL); /* wanted again, so keep it longer */
+        return NULL;
+    }
     if (free_space(g_data_root) < it->size * 2 + KEEP_FREE)
         return "The console doesn't have enough free space to convert this clip.";
     pthread_mutex_lock(&lock);
@@ -138,10 +141,11 @@ static void *worker(void *arg)
         snprintf(part, sizeof part, "%s.part", path);
         snprintf(dir, sizeof dir, "%s/mp4", g_data_root);
         make_dirs(dir);
-        trim_dir(dir, CACHE_LIMIT);
+        cleanup_run(); /* make room first */
         const char *err = convert_file(j->item.path, part, j->opts, &j->ctl);
         if (!err && !j->ctl.cancel && rename(part, path) != 0) err = "The MP4 couldn't be saved.";
         if (err || j->ctl.cancel) unlink(part);
+        else cleanup_run();
 
         pthread_mutex_lock(&lock);
         j->error = err;

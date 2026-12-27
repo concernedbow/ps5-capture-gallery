@@ -49,6 +49,16 @@ const port = +process.argv[2], dir = process.argv[3];
   await p.goto(`http://127.0.0.1:${port}/setup`);
   await p.waitForTimeout(800);
   await shot(p, '5-setup');
+  await p.goto(`http://127.0.0.1:${port}/settings`);
+  await p.waitForSelector('#keep:not([disabled])');
+  assert.equal(await p.inputValue('#keep'), '24');
+  assert.equal(await p.inputValue('#max'), '5');
+  await p.selectOption('#keep', '72');
+  await p.waitForFunction(() => document.getElementById('state').textContent.startsWith('Saved'));
+  await p.reload();
+  await p.waitForSelector('#keep:not([disabled])');
+  assert.equal(await p.inputValue('#keep'), '72');
+  await shot(p, '8-settings');
 
   // HTTPS: the share sheet, replaced by a stub that keeps the browser's tap rule.
   const s = await context.newPage();

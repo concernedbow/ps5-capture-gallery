@@ -2,7 +2,7 @@
  * the thumbnails already seen. Captures themselves are never stored. */
 'use strict';
 const SHELL = 'shell-__BUILD__', DATA = 'data', THUMBS = 'thumbs', MAX_THUMBS = 1500;
-const FILES = ['/', '/app.css', '/app.js', '/setup', '/setup.js', '/app.webmanifest', '/icon-192.png', '/icon-180.png'];
+const FILES = ['/', '/app.css', '/app.js', '/setup', '/setup.js', '/settings', '/settings.js', '/app.webmanifest', '/icon-192.png', '/icon-180.png'];
 
 addEventListener('install', e => {
   skipWaiting();

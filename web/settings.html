@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="doc">
+<a href="/">Back to captures</a>
+<h1>Settings</h1>
+<h2>Converted MP4s</h2>
+<p>Your PS5 keeps the MP4s it makes so you can download them again. Your original captures are never deleted.</p>
+<form id="form">
+<label><span>Delete an MP4 after</span><select id="keep" disabled></select>
+<small>Counted from when you last converted, played or downloaded it.</small></label>
+<label><span>Use at most</span><select id="max" disabled></select>
+<small>Over this, the ones unused for longest go first. A lower limit applies straight away.</small></label>
+</form>
+<div class="state"><p id="state" role="status">Loading…</p></div>
+</div>
+<script src="/settings.js"></script>
+</body>
+</html>

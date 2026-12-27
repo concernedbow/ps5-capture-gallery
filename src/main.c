@@ -44,6 +44,7 @@ int main(int argc, char **argv)
         return 1;
     }
     jobs_start();
+    cleanup_start();
     bool https = tls_init();
     char shown[16] = "";
     for (bool started = false;; sleep(15)) {
