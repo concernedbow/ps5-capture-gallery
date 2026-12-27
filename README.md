@@ -2,6 +2,8 @@
 
 A payload for jailbroken PS5s that puts your screenshots and recordings on your phone. The console serves a small web app: open it in a browser, add it to your home screen and it behaves like an app.
 
+<img src="docs/iphone.jpg" width="320" alt="The captures page on an iPhone, with filters at the top and thumbnails grouped by day">
+
 - Browse everything with thumbnails, including HDR screenshots (`.jxr`) and WebM recordings
 - Filter by type, game and date, and sort by date, size or game
 - Convert WebM recordings to MP4 on the console, in full size, 1080p or 720p
